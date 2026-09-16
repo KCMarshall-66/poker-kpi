@@ -424,15 +424,18 @@ body {
 }
 .chip-stack-wrap {
   position: relative;
-  width: 80px;
-  height: 130px; /* 72px chip + 4 × 14px offsets = 128px */
+  width: 96px;
+  height: 96px;
+  overflow: visible;
 }
 .chip {
   position: absolute;
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  left: 4px;
+  /* center in wrapper as base; JS applies --sx/--sy/--sr scatter */
+  left: 12px;
+  top: 12px;
   background: repeating-conic-gradient(
     var(--face) 0deg 9deg,
     var(--edge) 9deg 18deg
@@ -449,7 +452,10 @@ body {
     transform 0.5s cubic-bezier(0.0, 0, 0.2, 1),
     opacity   0.38s ease;
 }
-.chip.returned { transform: translateX(0); opacity: 1; }
+.chip.returned {
+  transform: translate(var(--sx, 0px), var(--sy, 0px)) rotate(var(--sr, 0deg));
+  opacity: 1;
+}
 
 /* chip face overlay */
 .chip::before {
@@ -481,11 +487,11 @@ body {
   text-transform: uppercase;
 }
 
-/* Sweep-out: all chips slide right off-screen on deal */
+/* Sweep-out: all chips slide right off-screen on deal (overrides scatter) */
 .chip-stack-wrap.dealing .chip {
   transform: translateX(110px) !important;
   opacity: 0 !important;
-  transition: transform 0.26s ease-in, opacity 0.18s ease !important;
+  transition: transform 0.22s ease-in, opacity 0.16s ease !important;
 }
 
 /* ── Deal Button ─────────────────────────────────────────── */
@@ -557,8 +563,17 @@ body {
   margin-top: 28px;
 }
 
+/* ── Clickable community cards (face-down, awaiting user) ─── */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 12px 32px rgba(0,0,0,0.65), 0 3px 8px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,184,76,0.15); }
+  50%       { box-shadow: 0 12px 32px rgba(0,0,0,0.65), 0 3px 8px rgba(0,0,0,0.4), 0 0 0 2px rgba(232,184,76,0.5), 0 0 18px rgba(232,184,76,0.28); }
+}
+.comm-flip-hint .card-back { animation: pulse-glow 2.2s ease-in-out infinite; }
+.comm-flip-hint { cursor: pointer; }
+
 @media (prefers-reduced-motion: reduce) {
   .card-anim, .card-inner, .hand-grade, .legend, .chip, .board-sep { transition: none; }
+  .comm-flip-hint .card-back { animation: none; }
 }
 </style>
 </head>
@@ -646,9 +661,8 @@ const HAND = [
   { label:'CYCLE TIME\nBY STAGE',score:'50%',   status:'BOARDING',  rank:'9', suit:'♣', color:'blk', dot:'#d8920a', pips:9    },
 ];
 
-// BOARD: remaining 3
+// BOARD: 2 face-down cards the user reveals by clicking
 const BOARD = [
-  { label:'RESIDUAL\nRISK TREND',score:'50%',   status:'BOARDING',  rank:'8', suit:'♦', color:'red', dot:'#d8920a', pips:8    },
   { label:'FOUND\nCOMPLEX',      score:'4/5 ↑', status:'DELAYED',   rank:'5', suit:'♥', color:'red', dot:'#c83828', pips:5    },
   { label:'OPEN\nINSIGHTS',      score:'0/3',   status:'CANCELLED', rank:'2', suit:'♣', color:'blk', dot:'#5a6858', pips:2    },
 ];
@@ -661,13 +675,21 @@ const PIP_ROWS = {
   9: [{ c:2, solo:false, flip:false }, { c:2, solo:false, flip:false }, { c:1, solo:true,  flip:false }, { c:2, solo:false, flip:true  }, { c:2, solo:false, flip:true  }],
 };
 
-/* ── Chip data (bottom → top of stack) ───────────────────── */
+/* ── Chip data + scatter positions for disorganized pile ─────── */
 const CHIPS = [
   { face:'#d0ccc4', edge:'#b0aca4', denom:'$1'   },
   { face:'#c41e2a', edge:'#8a1018', denom:'$5'   },
   { face:'#1a3a8a', edge:'#0e2668', denom:'$10'  },
   { face:'#1e6b3a', edge:'#0e4824', denom:'$25'  },
   { face:'#1a1a2c', edge:'#2e2e44', denom:'$100' },
+];
+// Pre-defined scatter offsets (x px, y px, rotation deg) — low z-index chips are more displaced
+const CHIP_SCATTER = [
+  { x: -14, y:  22, r: -28 },
+  { x:  16, y:  12, r:  31 },
+  { x:  -4, y:   3, r: -11 },
+  { x:  10, y:  -8, r:  22 },
+  { x:  -7, y: -16, r: -17 },
 ];
 
 /* ── SVG card back (unique IDs per card) ──────────────────── */
@@ -785,19 +807,26 @@ const hCenter = (HAND.length  - 1) / 2;
 const cCenter = (BOARD.length - 1) / 2;
 
 HAND.forEach((c, i) => {
-  const rot = (i - hCenter) * 2.6;
-  const dy  = Math.abs(i - hCenter) * 3;
-  const { wrap, anim } = makeCard(c, `h${i}`, rot, dy);
+  // Flat row — all cards same size, no arc rotation
+  const { wrap, anim } = makeCard(c, `h${i}`, 0, 0);
   handRowEl.appendChild(wrap);
   handAnims.push(anim);
 });
 
 BOARD.forEach((c, i) => {
-  const rot = (i - cCenter) * 1.6; // flatter arc — community cards lie more exposed
+  const rot = (i - cCenter) * 1.6;
   const dy  = Math.abs(i - cCenter) * 2;
   const { wrap, anim } = makeCard(c, `c${i}`, rot, dy);
   commRowEl.appendChild(wrap);
   commAnims.push(anim);
+  // Click to reveal
+  anim.addEventListener('click', () => {
+    if (anim.classList.contains('dealt') && !anim.classList.contains('flipped')) {
+      anim.classList.remove('comm-flip-hint');
+      anim.classList.add('flipped');
+      setTimeout(() => anim.classList.add('revealed'), FT + 50);
+    }
+  });
 });
 
 /* ── Build chip stack ─────────────────────────────────────── */
@@ -805,9 +834,14 @@ const stackWrap = document.getElementById('chip-stack');
 const chipEls   = [];
 
 CHIPS.forEach((ch, i) => {
+  const sc = CHIP_SCATTER[i];
   const el = document.createElement('div');
   el.className = 'chip';
-  el.style.cssText = `--face:${ch.face}; --edge:${ch.edge}; bottom:${i * 14}px; z-index:${i};`;
+  el.style.cssText = `
+    --face:${ch.face}; --edge:${ch.edge};
+    --sx:${sc.x}px; --sy:${sc.y}px; --sr:${sc.r}deg;
+    z-index:${i};
+  `;
   el.innerHTML = `<span class="chip-denom">${ch.denom}</span>`;
   stackWrap.appendChild(el);
   chipEls.push(el);
@@ -827,13 +861,12 @@ const PD  = 520;  // post-deal pause
 const FS  = 320;  // flip stagger
 const FT  = 680;  // flip transition
 const CS  = 200;  // community deal delay after hand finishes
-const CF  = 260;  // community flip pause after hand reveal
 const CHR = 130;  // chip return stagger
 
 let running = false;
 
 function reset() {
-  allAnims.forEach(el => el.classList.remove('dealt','flipped','revealed'));
+  allAnims.forEach(el => el.classList.remove('dealt','flipped','revealed','comm-flip-hint'));
   gradeEl.classList.remove('visible');
   legendEl.classList.remove('visible');
   boardSep.classList.remove('visible');
@@ -847,7 +880,6 @@ function sweepChipsOut() {
 function returnChips(delay) {
   setTimeout(() => {
     stackWrap.classList.remove('dealing');
-    // small delay for dealing class removal to register before returned overrides
     setTimeout(() => {
       chipEls.forEach((el, i) => {
         setTimeout(() => el.classList.add('returned'), i * CHR);
@@ -862,7 +894,6 @@ function deal() {
   btnEl.disabled = true;
   reset();
 
-  // Sweep chips out immediately
   sweepChipsOut();
 
   // Phase 1a: deal hand cards face-down
@@ -871,17 +902,20 @@ function deal() {
   });
   const handDealDone = (handAnims.length - 1) * DS + DT;
 
-  // Phase 1b: deal community cards after hand is down
+  // Phase 1b: deal community cards face-down
   const commDealStart = handDealDone + CS;
   commAnims.forEach((el, i) => {
     setTimeout(() => el.classList.add('dealt'), commDealStart + i * DS);
   });
   const commDealDone = commDealStart + (commAnims.length - 1) * DS + DT;
 
-  // Board separator appears once all cards are dealt
-  setTimeout(() => boardSep.classList.add('visible'), commDealDone - 100);
+  // Board separator + hint glow on community cards (inviting user to click)
+  setTimeout(() => {
+    boardSep.classList.add('visible');
+    commAnims.forEach(el => el.classList.add('comm-flip-hint'));
+  }, commDealDone);
 
-  // Phase 2a: flip hand cards
+  // Phase 2: flip hand cards automatically
   const handFlipStart = commDealDone + PD;
   handAnims.forEach((el, i) => {
     setTimeout(() => {
@@ -891,27 +925,16 @@ function deal() {
   });
   const handFlipDone = handFlipStart + (handAnims.length - 1) * FS + FT;
 
-  // Phase 2b: flip community cards after hand is revealed
-  const commFlipStart = handFlipDone + CF;
-  commAnims.forEach((el, i) => {
-    setTimeout(() => {
-      el.classList.add('flipped');
-      setTimeout(() => el.classList.add('revealed'), FT + 50);
-    }, commFlipStart + i * FS);
-  });
-  const commFlipDone = commFlipStart + (commAnims.length - 1) * FS + FT;
-
-  // Phase 3: grade + legend
+  // Phase 3: grade + legend appear after hand is fully revealed
   setTimeout(() => {
     gradeEl.classList.add('visible');
     legendEl.classList.add('visible');
-  }, commFlipDone + 280);
+  }, handFlipDone + 300);
 
-  // Phase 4: chips return one by one (bottom first)
-  returnChips(commFlipDone + 500);
+  // Phase 4: chips return (community cards stay face-down for user)
+  returnChips(handFlipDone + 520);
 
-  // Re-enable button after everything settles
-  const total = commFlipDone + 500 + CHIPS.length * CHR + 500;
+  const total = handFlipDone + 520 + CHIPS.length * CHR + 500;
   setTimeout(() => {
     running = false;
     btnEl.disabled = false;
