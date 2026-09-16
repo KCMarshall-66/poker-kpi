@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Privacy KPI Cards</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
@@ -24,10 +24,7 @@ body {
 }
 
 /* ── Header ─────────────────────────────────────────────── */
-.header {
-  text-align: center;
-  padding-top: 8px;
-}
+.header { text-align: center; padding-top: 8px; }
 .eyebrow {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.6rem;
@@ -70,7 +67,6 @@ body {
   transition: opacity 0.75s ease, transform 0.75s ease;
 }
 .hand-grade.visible { opacity: 1; transform: translateY(0); }
-
 .grade-eyebrow {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.57rem;
@@ -102,22 +98,21 @@ body {
   padding-block: 16px 8px;
 }
 .table-scroll::-webkit-scrollbar { display: none; }
-
 .table-inner {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 7px;
-  min-width: 876px; /* 8×100 + 7×8 + arc room */
-  padding-block: 40px 20px;
-  padding-inline: 30px;
+  gap: 8px;
+  min-width: 940px;
+  padding-block: 44px 20px;
+  padding-inline: 32px;
 }
 
 /* ── Card Arc Wrapper ────────────────────────────────────── */
 .card-wrap {
   position: relative;
-  width: 100px;
-  height: 142px;
+  width: 108px;
+  height: 168px;
   flex-shrink: 0;
   transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg));
   transform-origin: bottom center;
@@ -126,26 +121,21 @@ body {
 }
 .card-wrap:hover { z-index: 20; }
 .card-wrap:hover .card-anim.revealed {
-  transform: translateY(-18px) scale(1.06);
+  transform: translateY(-20px) scale(1.05);
 }
 
 /* ── Deal animation layer ────────────────────────────────── */
 .card-anim {
   position: absolute;
   inset: 0;
-  transform: translateY(-320px) rotate(-10deg) scale(0.5);
+  transform: translateY(-340px) rotate(-12deg) scale(0.48);
   opacity: 0;
   transition:
-    transform 0.52s cubic-bezier(0.22, 1.28, 0.44, 1),
+    transform 0.54s cubic-bezier(0.22, 1.28, 0.44, 1),
     opacity   0.26s ease;
 }
-.card-anim.dealt {
-  transform: none;
-  opacity: 1;
-}
-.card-anim.revealed {
-  transition: transform 0.25s ease;
-}
+.card-anim.dealt   { transform: none; opacity: 1; }
+.card-anim.revealed { transition: transform 0.25s ease; }
 
 /* ── Flip layer ──────────────────────────────────────────── */
 .card-inner {
@@ -153,48 +143,32 @@ body {
   height: 100%;
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+  transition: transform 0.68s cubic-bezier(0.645, 0.045, 0.355, 1.000);
 }
 .card-anim.flipped .card-inner {
-  transform: perspective(520px) rotateY(180deg);
+  transform: perspective(560px) rotateY(180deg);
 }
 
 /* ── Card faces ──────────────────────────────────────────── */
 .card-face {
   position: absolute;
   inset: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow:
-    0 10px 28px rgba(0,0,0,0.6),
-    0 2px 6px rgba(0,0,0,0.4);
+    0 12px 32px rgba(0,0,0,0.65),
+    0 3px 8px rgba(0,0,0,0.4);
 }
 
-/* Back */
+/* ── Card Back ───────────────────────────────────────────── */
 .card-back {
-  background: #c41e2a;
-  border: 2.5px solid #f4efe6;
+  background: #b8192a;
+  border: 3px solid #f4efe6;
   overflow: hidden;
 }
-.card-back::before {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border: 1.5px solid rgba(255,255,255,0.22);
-  border-radius: 5px;
-}
-.card-back::after {
-  content: '';
-  position: absolute;
-  inset: 10px;
-  background-image:
-    repeating-linear-gradient( 45deg, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 9px),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 9px);
-  border-radius: 3px;
-}
 
-/* Front */
+/* ── Card Front ──────────────────────────────────────────── */
 .card-front {
   background: #f4efe6;
   border: 2px solid #ddd7ce;
@@ -202,20 +176,45 @@ body {
   display: flex;
   flex-direction: column;
   padding: 6px 7px;
+  position: relative;
+  overflow: hidden;
 }
 
-.card-front.red  .c-rank,
-.card-front.red  .c-suit { color: #c41e2a; }
-.card-front.blk  .c-rank,
-.card-front.blk  .c-suit { color: #1a1a2c; }
+/* Subtle inner rule — hallmark of quality card stock */
+.card-front::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 0.75px solid rgba(0,0,0,0.12);
+  border-radius: 7px;
+  pointer-events: none;
+  z-index: 0;
+}
 
-/* Corner glyphs */
+/* Suit watermark in center of play zone */
+.card-front::after {
+  content: attr(data-suit);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -58%);
+  font-size: 52px;
+  line-height: 1;
+  opacity: 0.038;
+  pointer-events: none;
+  z-index: 0;
+}
+.card-front.red::after { color: #c41e2a; }
+.card-front.blk::after { color: #1a1a2c; }
+
+/* ── Corner Glyphs ───────────────────────────────────────── */
 .card-corner {
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: 1;
   user-select: none;
+  z-index: 2;
 }
 .card-corner.bot {
   margin-top: auto;
@@ -223,59 +222,137 @@ body {
   transform: rotate(180deg);
 }
 .c-rank {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 700;
   line-height: 1;
 }
 .c-suit {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   line-height: 1;
-  margin-top: 1px;
+  margin-top: 2px;
+}
+.card-front.red .c-rank,
+.card-front.red .c-suit { color: #c41e2a; }
+.card-front.blk .c-rank,
+.card-front.blk .c-suit { color: #1a1a2c; }
+
+/* ── Play Zone (pips or face art) ────────────────────────── */
+.card-play {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 5px 8px 3px;
+  position: relative;
+  z-index: 1;
 }
 
-/* Card body */
-.card-body {
+/* ── Pip Grid ────────────────────────────────────────────── */
+.pip-grid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pip-row {
+  display: flex;
+  align-items: center;
+}
+.pip-row.solo  { justify-content: center; }
+.pip-row.pair  { justify-content: space-between; }
+.pip {
+  font-size: 11px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 11px;
+  user-select: none;
+}
+.pip.flip { transform: rotate(180deg); }
+.card-front.red .pip { color: #c41e2a; }
+.card-front.blk .pip { color: #1a1a2c; }
+
+/* ── Face Art (A, K, Q, J) ───────────────────────────────── */
+.face-art {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 3px 2px;
+  gap: 0;
+}
+.face-rule {
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.18;
+  margin: 5px 0;
+}
+.face-suit {
+  font-size: 2.25rem;
+  line-height: 1;
+  font-style: normal;
+}
+.face-word {
+  font-family: 'Cinzel', serif;
+  font-size: 0.42rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  opacity: 0.55;
+  margin-top: 2px;
+}
+.card-front.red .face-art { color: #c41e2a; }
+.card-front.blk .face-art { color: #1a1a2c; }
+
+/* Ace gets extra flourish */
+.face-art.ace .face-suit { font-size: 2.6rem; }
+
+/* ── Data Zone ───────────────────────────────────────────── */
+.card-divider {
+  height: 0;
+  border-top: 0.75px solid rgba(0,0,0,0.1);
+  margin: 3px 1px 0;
+  z-index: 2;
+}
+.card-data {
+  padding: 4px 2px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 2;
 }
 .metric-name {
   font-family: 'Source Sans 3', sans-serif;
-  font-size: 0.46rem;
+  font-size: 0.43rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #3a3a4a;
+  color: #3a3848;
   text-align: center;
   line-height: 1.45;
 }
 .score-val {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #1a1a2c;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  line-height: 1;
 }
 .status-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
-/* ── Deal button ─────────────────────────────────────────── */
-.controls {
-  margin-top: 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+/* ── Deal Button ─────────────────────────────────────────── */
+.controls { margin-top: 18px; }
 .deal-btn {
   font-family: 'Cinzel', serif;
   font-size: 0.78rem;
@@ -312,7 +389,6 @@ body {
   transition: opacity 0.75s ease;
 }
 .legend.visible { opacity: 1; }
-
 .legend-row {
   display: flex;
   gap: 20px;
@@ -334,7 +410,7 @@ body {
   border-radius: 50%;
   flex-shrink: 0;
 }
-.leg-divider {
+.leg-div {
   width: 1px;
   height: 12px;
   background: #2a4030;
@@ -346,8 +422,6 @@ body {
   letter-spacing: 0.1em;
   color: #3a5840;
 }
-
-/* ── Felt edge line ──────────────────────────────────────── */
 .felt-line {
   width: 60%;
   max-width: 700px;
@@ -389,7 +463,7 @@ body {
     <span class="leg-item"><span class="leg-pip" style="background:#d8920a"></span>Boarding</span>
     <span class="leg-item"><span class="leg-pip" style="background:#c83828"></span>Delayed</span>
     <span class="leg-item"><span class="leg-pip" style="background:#5a6858"></span>Cancelled</span>
-    <span class="leg-divider" aria-hidden="true"></span>
+    <span class="leg-div" aria-hidden="true"></span>
     <span class="rank-key">A &ndash; J = Excellent &ensp; 9 &ndash; 6 = Needs Work &ensp; 5 &ndash; 2 = At Risk</span>
   </div>
 </div>
@@ -397,35 +471,172 @@ body {
 <div class="felt-line" aria-hidden="true"></div>
 
 <script>
+/* ── Data ─────────────────────────────────────────────────── */
+// pips: null = face card (show art); number = pip count
 const CARDS = [
-  { label: 'ON-TIME\nCOMPLETION', score: '100%', status: 'ON TIME',   rank: 'A', suit: '♠', color: 'blk', dot: '#2a9a5a' },
-  { label: 'SETUP\nEASE',         score: '4/5',   status: 'ON TIME',   rank: 'K', suit: '♥', color: 'red', dot: '#2a9a5a' },
-  { label: 'USE\nFREQUENTLY',     score: '4/5',   status: 'ON TIME',   rank: 'Q', suit: '♦', color: 'red', dot: '#2a9a5a' },
-  { label: 'TRUST FOR\nDECISIONS',score: '4/5',   status: 'ON TIME',   rank: 'J', suit: '♠', color: 'blk', dot: '#2a9a5a' },
-  { label: 'CYCLE TIME\nBY STAGE',score: '50%',   status: 'BOARDING',  rank: '9', suit: '♣', color: 'blk', dot: '#d8920a' },
-  { label: 'RESIDUAL\nRISK TREND',score: '50%',   status: 'BOARDING',  rank: '8', suit: '♦', color: 'red', dot: '#d8920a' },
-  { label: 'FOUND\nCOMPLEX',      score: '4/5 ↑', status: 'DELAYED',   rank: '5', suit: '♥', color: 'red', dot: '#c83828' },
-  { label: 'OPEN\nINSIGHTS',      score: '0/3',   status: 'CANCELLED', rank: '2', suit: '♣', color: 'blk', dot: '#5a6858' },
+  { label:'ON-TIME\nCOMPLETION', score:'100%',   status:'ON TIME',   rank:'A', suit:'♠', color:'blk', dot:'#2a9a5a', pips:null },
+  { label:'SETUP\nEASE',         score:'4/5',    status:'ON TIME',   rank:'K', suit:'♥', color:'red', dot:'#2a9a5a', pips:null },
+  { label:'USE\nFREQUENTLY',     score:'4/5',    status:'ON TIME',   rank:'Q', suit:'♦', color:'red', dot:'#2a9a5a', pips:null },
+  { label:'TRUST FOR\nDECISIONS',score:'4/5',    status:'ON TIME',   rank:'J', suit:'♠', color:'blk', dot:'#2a9a5a', pips:null },
+  { label:'CYCLE TIME\nBY STAGE',score:'50%',    status:'BOARDING',  rank:'9', suit:'♣', color:'blk', dot:'#d8920a', pips:9    },
+  { label:'RESIDUAL\nRISK TREND',score:'50%',    status:'BOARDING',  rank:'8', suit:'♦', color:'red', dot:'#d8920a', pips:8    },
+  { label:'FOUND\nCOMPLEX',      score:'4/5 ↑',  status:'DELAYED',   rank:'5', suit:'♥', color:'red', dot:'#c83828', pips:5    },
+  { label:'OPEN\nINSIGHTS',      score:'0/3',    status:'CANCELLED', rank:'2', suit:'♣', color:'blk', dot:'#5a6858', pips:2    },
 ];
 
-const N      = CARDS.length;
-const center = (N - 1) / 2; // 3.5
+/* ── Pip layouts
+     Each entry: { solo: bool, flip: bool, count: 1|2 }
+     The pip-grid uses flex-column + justify-content:space-between,
+     so rows auto-distribute across the available height. ──── */
+const PIP_ROWS = {
+  2: [
+    { count:1, solo:true,  flip:false },
+    { count:1, solo:true,  flip:true  },
+  ],
+  5: [
+    { count:2, solo:false, flip:false },
+    { count:1, solo:true,  flip:false },
+    { count:2, solo:false, flip:true  },
+  ],
+  8: [
+    { count:2, solo:false, flip:false },
+    { count:2, solo:false, flip:false },
+    { count:2, solo:false, flip:true  },
+    { count:2, solo:false, flip:true  },
+  ],
+  9: [
+    { count:2, solo:false, flip:false },
+    { count:2, solo:false, flip:false },
+    { count:1, solo:true,  flip:false },
+    { count:2, solo:false, flip:true  },
+    { count:2, solo:false, flip:true  },
+  ],
+};
 
-const tableEl   = document.getElementById('table-inner');
-const gradeEl   = document.getElementById('hand-grade');
-const legendEl  = document.getElementById('legend');
-const btnEl     = document.getElementById('deal-btn');
+const FACE_WORDS = { A:'ACE', K:'KING', Q:'QUEEN', J:'JACK' };
+
+/* ── SVG card back — unique IDs per card to avoid conflicts ── */
+function makeBackSVG(uid) {
+  return `<svg viewBox="0 0 108 168" xmlns="http://www.w3.org/2000/svg"
+    style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
+    <defs>
+      <!-- Large diamond lattice -->
+      <pattern id="${uid}L" width="14" height="14" patternUnits="userSpaceOnUse">
+        <path d="M7,0 L14,7 L7,14 L0,7 Z"
+              fill="none" stroke="rgba(244,239,230,0.22)" stroke-width="0.7"/>
+      </pattern>
+      <!-- Fine inner lattice (half frequency) -->
+      <pattern id="${uid}S" width="7" height="7" patternUnits="userSpaceOnUse">
+        <path d="M3.5,0 L7,3.5 L3.5,7 L0,3.5 Z"
+              fill="none" stroke="rgba(244,239,230,0.09)" stroke-width="0.4"/>
+      </pattern>
+      <!-- Clip to inner field -->
+      <clipPath id="${uid}C">
+        <rect x="7.5" y="7.5" width="93" height="153" rx="5"/>
+      </clipPath>
+    </defs>
+
+    <!-- Pattern field -->
+    <rect x="7.5" y="7.5" width="93" height="153" rx="5"
+          fill="url(#${uid}L)" clip-path="url(#${uid}C)"/>
+    <rect x="7.5" y="7.5" width="93" height="153" rx="5"
+          fill="url(#${uid}S)" clip-path="url(#${uid}C)"/>
+
+    <!-- Outer ivory border -->
+    <rect x="2" y="2" width="104" height="164" rx="9"
+          fill="none" stroke="#f4efe6" stroke-width="3"/>
+
+    <!-- Inner decorative frame -->
+    <rect x="7" y="7" width="94" height="154" rx="6"
+          fill="none" stroke="#f4efe6" stroke-width="1"/>
+
+    <!-- Second inner frame (creates double-line effect) -->
+    <rect x="10" y="10" width="88" height="148" rx="4"
+          fill="none" stroke="rgba(244,239,230,0.35)" stroke-width="0.5"/>
+
+    <!-- Corner crosses at inner frame corners -->
+    <g stroke="#f4efe6" stroke-width="0.9" opacity="0.55">
+      <g transform="translate(10,10)">
+        <line x1="0" y1="-4" x2="0" y2="4"/>
+        <line x1="-4" y1="0" x2="4" y2="0"/>
+      </g>
+      <g transform="translate(98,10)">
+        <line x1="0" y1="-4" x2="0" y2="4"/>
+        <line x1="-4" y1="0" x2="4" y2="0"/>
+      </g>
+      <g transform="translate(10,158)">
+        <line x1="0" y1="-4" x2="0" y2="4"/>
+        <line x1="-4" y1="0" x2="4" y2="0"/>
+      </g>
+      <g transform="translate(98,158)">
+        <line x1="0" y1="-4" x2="0" y2="4"/>
+        <line x1="-4" y1="0" x2="4" y2="0"/>
+      </g>
+    </g>
+
+    <!-- Centre medallion -->
+    <g transform="translate(54,84)" opacity="0.28" fill="none" stroke="#f4efe6">
+      <circle r="18" stroke-width="0.85"/>
+      <circle r="12" stroke-width="0.5"/>
+      <circle r="5"  stroke-width="0.5"/>
+      <!-- 8-point star rays -->
+      <g stroke-width="0.65">
+        <line x1="0" y1="-15" x2="0"  y2="15"/>
+        <line x1="-15" y1="0" x2="15" y2="0"/>
+        <line x1="-10.6" y1="-10.6" x2="10.6" y2="10.6"/>
+        <line x1="10.6"  y1="-10.6" x2="-10.6" y2="10.6"/>
+      </g>
+    </g>
+  </svg>`;
+}
+
+/* ── Build face art HTML ──────────────────────────────────── */
+function makeFaceArt(rank, suit) {
+  const word = FACE_WORDS[rank] || rank;
+  const aceClass = rank === 'A' ? ' ace' : '';
+  return `<div class="face-art${aceClass}">
+    <div class="face-rule"></div>
+    <span class="face-suit" aria-hidden="true">${suit}</span>
+    <span class="face-word">${word}</span>
+    <div class="face-rule"></div>
+  </div>`;
+}
+
+/* ── Build pip grid HTML ──────────────────────────────────── */
+function makePipGrid(count, suit) {
+  const rows = PIP_ROWS[count];
+  if (!rows) return '';
+  const rowsHTML = rows.map(r => {
+    const cls = r.solo ? 'pip-row solo' : 'pip-row pair';
+    const pips = Array.from({ length: r.count }, () =>
+      `<span class="pip${r.flip ? ' flip' : ''}" aria-hidden="true">${suit}</span>`
+    ).join('');
+    return `<div class="${cls}">${pips}</div>`;
+  }).join('');
+  return `<div class="pip-grid">${rowsHTML}</div>`;
+}
+
+/* ── Assemble DOM ─────────────────────────────────────────── */
+const N      = CARDS.length;
+const center = (N - 1) / 2;
+
+const tableEl  = document.getElementById('table-inner');
+const gradeEl  = document.getElementById('hand-grade');
+const legendEl = document.getElementById('legend');
+const btnEl    = document.getElementById('deal-btn');
 
 const animEls = [];
 
 CARDS.forEach((c, i) => {
-  const rot = (i - center) * 2.6;   // ±9.1 deg across the spread
-  const dy  = Math.abs(i - center) * 3; // outer cards sit slightly lower
+  const rot = (i - center) * 2.6;
+  const dy  = Math.abs(i - center) * 3.2;
+  const uid = `k${i}`;
 
   const wrap = document.createElement('div');
   wrap.className = 'card-wrap';
   wrap.setAttribute('role', 'listitem');
-  wrap.setAttribute('aria-label', `${c.rank} of ${c.suit} — ${c.label.replace('\n',' ')} ${c.score} ${c.status}`);
+  wrap.setAttribute('aria-label',
+    `${c.rank} of ${c.suit} — ${c.label.replace('\n',' ')} ${c.score} ${c.status}`);
   wrap.style.setProperty('--rot', `${rot.toFixed(1)}deg`);
   wrap.style.setProperty('--dy',  `${dy.toFixed(1)}px`);
 
@@ -435,24 +646,34 @@ CARDS.forEach((c, i) => {
   const inner = document.createElement('div');
   inner.className = 'card-inner';
 
-  // Back face
+  /* ─ Back ─ */
   const back = document.createElement('div');
   back.className = 'card-face card-back';
-  back.setAttribute('aria-hidden', 'true');
+  back.innerHTML = makeBackSVG(uid);
 
-  // Front face
+  /* ─ Front ─ */
   const front = document.createElement('div');
   front.className = `card-face card-front ${c.color}`;
+  front.setAttribute('data-suit', c.suit); // drives the ::after watermark
 
   const topCorner = document.createElement('div');
   topCorner.className = 'card-corner';
-  topCorner.innerHTML = `<span class="c-rank">${c.rank}</span><span class="c-suit">${c.suit}</span>`;
+  topCorner.innerHTML =
+    `<span class="c-rank">${c.rank}</span><span class="c-suit">${c.suit}</span>`;
 
-  const body = document.createElement('div');
-  body.className = 'card-body';
-  const lines = c.label.split('\n').join('<br>');
-  body.innerHTML = `
-    <div class="metric-name">${lines}</div>
+  const play = document.createElement('div');
+  play.className = 'card-play';
+  play.innerHTML = c.pips === null
+    ? makeFaceArt(c.rank, c.suit)
+    : makePipGrid(c.pips, c.suit);
+
+  const divider = document.createElement('div');
+  divider.className = 'card-divider';
+
+  const data = document.createElement('div');
+  data.className = 'card-data';
+  data.innerHTML = `
+    <div class="metric-name">${c.label.split('\n').join('<br>')}</div>
     <div class="score-val">${c.score}</div>
     <div class="status-dot" style="background:${c.dot}" title="${c.status}"></div>
   `;
@@ -460,10 +681,13 @@ CARDS.forEach((c, i) => {
   const botCorner = document.createElement('div');
   botCorner.className = 'card-corner bot';
   botCorner.setAttribute('aria-hidden', 'true');
-  botCorner.innerHTML = `<span class="c-rank">${c.rank}</span><span class="c-suit">${c.suit}</span>`;
+  botCorner.innerHTML =
+    `<span class="c-rank">${c.rank}</span><span class="c-suit">${c.suit}</span>`;
 
   front.appendChild(topCorner);
-  front.appendChild(body);
+  front.appendChild(play);
+  front.appendChild(divider);
+  front.appendChild(data);
   front.appendChild(botCorner);
 
   inner.appendChild(back);
@@ -474,13 +698,13 @@ CARDS.forEach((c, i) => {
   animEls.push(anim);
 });
 
-// Timing
-const DEAL_STAGGER  = 185;  // ms between each card leaving the deck
-const DEAL_TRANS    = 520;  // ms — must match CSS transition
-const POST_DEAL     = 560;  // pause after last card lands
-const FLIP_STAGGER  = 360;  // ms between each card revealing
-const FLIP_TRANS    = 650;  // ms — must match CSS transition
-const POST_FLIP     = 260;  // pause before grade appears
+/* ── Animation sequence ───────────────────────────────────── */
+const DEAL_STAGGER = 185;
+const DEAL_TRANS   = 540;
+const POST_DEAL    = 580;
+const FLIP_STAGGER = 360;
+const FLIP_TRANS   = 680;
+const POST_FLIP    = 280;
 
 let running = false;
 
@@ -490,34 +714,28 @@ function reset() {
   legendEl.classList.remove('visible');
 }
 
-function schedule(fn, ms) { return setTimeout(fn, ms); }
-
 function deal() {
   if (running) return;
   running = true;
   btnEl.disabled = true;
-
   reset();
 
-  // Phase 1 — deal cards face-down
-  const dealDone = (N - 1) * DEAL_STAGGER + DEAL_TRANS;
   animEls.forEach((el, i) => {
-    schedule(() => el.classList.add('dealt'), i * DEAL_STAGGER);
+    setTimeout(() => el.classList.add('dealt'), i * DEAL_STAGGER);
   });
 
-  // Phase 2 — flip cards one by one
+  const dealDone  = (N - 1) * DEAL_STAGGER + DEAL_TRANS;
   const flipStart = dealDone + POST_DEAL;
   const flipDone  = flipStart + (N - 1) * FLIP_STAGGER + FLIP_TRANS;
+
   animEls.forEach((el, i) => {
-    schedule(() => {
+    setTimeout(() => {
       el.classList.add('flipped');
-      // Mark revealed slightly after flip completes (for hover lift state)
-      schedule(() => el.classList.add('revealed'), FLIP_TRANS + 50);
+      setTimeout(() => el.classList.add('revealed'), FLIP_TRANS + 60);
     }, flipStart + i * FLIP_STAGGER);
   });
 
-  // Phase 3 — reveal grade + legend
-  schedule(() => {
+  setTimeout(() => {
     gradeEl.classList.add('visible');
     legendEl.classList.add('visible');
     running = false;
@@ -527,9 +745,7 @@ function deal() {
 }
 
 btnEl.addEventListener('click', deal);
-
-// Auto-deal on load
-schedule(deal, 500);
+setTimeout(deal, 500);
 </script>
 </body>
 </html>
