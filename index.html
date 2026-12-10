@@ -12,7 +12,8 @@ html, body { height: 100%; }
 body {
   min-height: 100%;
   background:
-    radial-gradient(ellipse 130% 55% at 50% -5%, #2d5a3e 0%, #1b3828 48%, #0d1e15 100%);
+    radial-gradient(ellipse 130% 55% at 50% -5%, #2d5a3e 0%, #1b3828 48%, #0d1e15 100%)
+    no-repeat #0d1e15;
   font-family: 'Source Sans 3', sans-serif;
   color: #e8d5a8;
   display: flex;
@@ -244,7 +245,7 @@ body {
   display: flex;
   flex-direction: column;
   padding: 6px 7px;
-  position: relative;
+  /* stays absolute (from .card-face) so the face matches the 108x168 card box */
   overflow: hidden;
 }
 .card-front::before {
@@ -281,8 +282,9 @@ body {
   z-index: 2;
 }
 .card-corner.bot {
-  margin-top: auto;
-  align-self: flex-end;
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
   transform: rotate(180deg);
 }
 .c-rank {
@@ -301,7 +303,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 5px 8px 3px;
+  padding: 3px 8px 2px;
   position: relative;
   z-index: 1;
 }
@@ -343,10 +345,10 @@ body {
   height: 1px;
   background: currentColor;
   opacity: 0.18;
-  margin: 5px 0;
+  margin: 3px 0;
 }
 .face-suit { font-size: 2.25rem; line-height: 1; }
-.face-art.ace .face-suit { font-size: 2.6rem; }
+.face-art.ace .face-suit { font-size: 2.35rem; }
 .face-word {
   font-family: 'Cinzel', serif;
   font-size: 0.42rem;
@@ -535,6 +537,7 @@ body {
   letter-spacing: 0.11em;
   color: #567858;
 }
+.rk { white-space: nowrap; }
 .leg-pip { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .leg-div { width: 1px; height: 12px; background: #2a4030; margin: 0 4px; }
 .rank-key {
@@ -558,6 +561,25 @@ body {
 }
 .comm-flip-hint .card-back { animation: pulse-glow 2.2s ease-in-out infinite; }
 .comm-flip-hint { cursor: pointer; }
+
+/* ── Phone layout ────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .table-area { min-width: 0; padding-inline: 0; }
+  .card-row { flex-wrap: wrap; row-gap: 14px; padding-block: 20px 8px; }
+  .section-label, .board-sep { max-width: 100%; }
+  /* Chip pile moves out of the header and sits under the legend */
+  .chip-corner {
+    position: static;
+    order: 1;
+    margin-top: 28px;
+  }
+  .page-header, .hand-grade, .table-scroll, .controls, .legend { order: 0; }
+  .felt-line { order: 2; }
+  /* Body is a fixed-height flex column; stop sections shrinking (and clipping) when the page is taller than the screen */
+  body > * { flex-shrink: 0; }
+  .rank-key { display: inline-block; text-align: center; }
+  .chip-corner-label { margin-top: 18px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .card-anim, .card-inner, .hand-grade, .legend, .chip, .board-sep { transition: none; }
@@ -583,8 +605,8 @@ body {
 <!-- ── Hand Grade ────────────────────────────────────────── -->
 <div class="hand-grade" id="hand-grade" aria-live="polite">
   <div class="grade-eyebrow">Hand Evaluation</div>
-  <div class="grade-name">Four of a Kind</div>
-  <div class="grade-desc">Four metrics holding strong &mdash; two rounding the corner, one at risk</div>
+  <div class="grade-name">Broadway Draw</div>
+  <div class="grade-desc">Four metrics holding strong, one card short of a straight &mdash; two rounding the corner, one at risk</div>
 </div>
 
 <!-- ── Table ─────────────────────────────────────────────── -->
@@ -623,7 +645,7 @@ body {
 <!-- ── Legend ────────────────────────────────────────────── -->
 <div class="legend" id="legend" aria-label="Legend">
   <div class="legend-row">
-    <span class="rank-key">A &ndash; J = Excellent &ensp;&ensp; 9 &ndash; 6 = Needs Work &ensp;&ensp; 5 &ndash; 2 = At Risk</span>
+    <span class="rank-key"><span class="rk">A &ndash; J = Excellent</span> &ensp;&ensp; <span class="rk">9 &ndash; 6 = Needs Work</span> &ensp;&ensp; <span class="rk">5 &ndash; 2 = At Risk</span></span>
   </div>
 </div>
 
